@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohamed Ramadan | Front-End Developer</title>
+    
+    <!-- الخطوط والأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- مكتبة EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        /* ================= VARIABLES (نظام الألوان الجديد) ================= */
+        :root {
+            /* الخلفيات: كحلي عميق جداً يوحي بالفخامة */
+            --bg-color: #030712; 
+            --card-bg: rgba(17, 24, 39, 0.7); /* شفافية لتأثير الزجاج */
+            
+            /* الألوان الأساسية: تدرج أرجواني مع سماوي (React Style) */
+            --primary: #8b5cf6;  /* بنفسجي */
+            --secondary: #06b6d4; /* سماوي */
+            
+            /* النصوص */
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            
+            /* التأثيرات */
+            --gradient: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            --glow: 0 0 25px rgba(139, 92, 246, 0.3);
+            --border: 1px solid rgba(255, 255, 255, 0.1);
+            
+            /* الخطوط */
+            --font-en: 'Outfit', sans-serif;
+            --font-ar: 'Cairo', sans-serif;
+        }
+
+        /* الوضع النهاري (Clean & Minimal) */
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: 1px solid rgba(0, 0, 0, 0.05);
+            --glow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 20%), 
+                              radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 20%);
+            color: var(--text-main);
+            font-family: var(--font-en);
+            transition: 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, var(--secondary), var(--primary)); border-radius: 4px; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        .section-title {
+            text-align: center; font-size: 2.8rem; margin-bottom: 60px; position: relative; font-weight: 900;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 60px; height: 4px; background: var(--gradient);
+            margin: 15px auto 0; border-radius: 2px;
+        }
+        
+        /* ================= NAVBAR ================= */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 0; position: sticky; top: 0; z-index: 1000;
+            background: rgba(3, 7, 18, 0.8); backdrop-filter: blur(12px);
+            border-bottom: var(--border);
+        }
+        .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: -0.5px; }
+        .logo span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem;
+            transition: 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-main); }
+        
+        .btn-theme, .btn-lang {
+            background: rgba(255,255,255,0.05); border: var(--border); color: var(--text-main);
+            padding: 8px 15px; border-radius: 50px; cursor: pointer; transition: 0.3s; font-size: 0.8rem;
+        }
+        .btn-theme:hover, .btn-lang:hover { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); }
+        
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+
+        /* ================= HERO SECTION ================= */
+        .hero {
+            display: flex; align-items: center; justify-content: space-between;
+            min-height: 90vh; padding: 50px 0;
+        }
+        .hero-subtitle { 
+            color: var(--secondary); font-weight: 700; letter-spacing: 2px; margin-bottom: 15px; display: inline-block;
+            background: rgba(6, 182, 212, 0.1); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem;
+        }
+        .hero h1 { font-size: 4rem; line-height: 1.1; margin-bottom: 20px; font-weight: 900; }
+        .hero h1 span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .typing-text { color: var(--text-muted); font-size: 1.6rem; margin-bottom: 30px; font-weight: 300; }
+        
+        .hero-btns { display: flex; gap: 15px; margin-top: 30px;}
+        .btn {
+            padding: 14px 35px; border-radius: 50px; font-weight: 600; text-decoration: none;
+            transition: 0.3s; border: 2px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-primary { background: var(--gradient); color: #fff; box-shadow: var(--glow); border: none; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4); }
+        .btn-outline { border-color: rgba(255,255,255,0.2); color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--text-main); background: rgba(255,255,255,0.05); }
+
+        .hero-img {
+            position: relative; width: 450px; height: 450px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .hero-img::before {
+            content: ''; position: absolute; width: 100%; height: 100%;
+            background: var(--gradient); border-radius: 50%; opacity: 0.2; filter: blur(40px);
+            z-index: -1; animation: pulse 3s infinite;
+        }
+        .hero-img img {
+            width: 380px; height: 380px; border-radius: 50%; object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.1); 
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* ================= STATS CARD ================= */
+        .stats-container {
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            padding: 40px; border-radius: 20px; border: var(--border);
+            display: flex; justify-content: space-around; flex-wrap: wrap; gap: 30px; text-align: center;
+            margin-top: -50px; position: relative; z-index: 10; box-shadow: var(--glow);
+        }
+        .stat-item h2 { font-size: 3rem; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; }
+        .stat-item p { color: var(--text-muted); font-size: 0.9rem; letter-spacing: 1px; }
+
+        /* ================= SKILLS ================= */
+        .skills-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 25px;
+        }
+        .skill-card {
+            background: var(--card-bg); padding: 30px 20px; border-radius: 16px; text-align: center;
+            border: var(--border); transition: 0.4s; position: relative; overflow: hidden;
+        }
+        .skill-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--gradient); transform: scaleX(0); transition: 0.4s; transform-origin: left;
+        }
+        .skill-card:hover { transform: translateY(-10px); box-shadow: var(--glow); }
+        .skill-card:hover::before { transform: scaleX(1); }
+        .skill-card i { font-size: 2.5rem; margin-bottom: 15px; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .skill-card h3 { font-size: 1.1rem; font-weight: 500; }
+
+        /* ================= PROJECTS ================= */
+        .projects-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px;
+        }
+        .project-card {
+            background: var(--card-bg); border-radius: 24px; overflow: hidden;
+            border: var(--border); transition: 0.4s; position: relative; 
+        }
+        .project-card:hover { transform: translateY(-10px); border-color: var(--primary); }
+        
+        .project-img { height: 220px; overflow: hidden; position: relative; }
+        .project-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .project-card:hover .project-img img { transform: scale(1.1); }
+        .project-overlay {
+            position: absolute; inset: 0; background: rgba(3, 7, 18, 0.8);
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+            opacity: 0; transition: 0.3s;
+        }
+        .project-card:hover .project-overlay { opacity: 1; }
+        
+        .project-info { padding: 30px; }
+        .project-tech { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tech-tag {
+            font-size: 0.75rem; background: rgba(255,255,255,0.05); color: var(--text-muted);
+            padding: 5px 12px; border-radius: 20px; border: var(--border);
+        }
+
+        /* ================= CONTACT ================= */
+        .contact-container {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 60px;
+            background: var(--card-bg); padding: 60px; border-radius: 30px;
+            border: var(--border); backdrop-filter: blur(10px);
+        }
+        .contact-icon {
+            width: 60px; height: 60px; background: rgba(255,255,255,0.03); border: var(--border);
+            border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+            color: var(--secondary); margin-bottom: 20px; transition: 0.3s;
+        }
+        .contact-info-item:hover .contact-icon { background: var(--gradient); color: white; transform: rotate(10deg); }
+        
+        form input, form textarea {
+            width: 100%; background: rgba(3, 7, 18, 0.5); border: var(--border);
+            color: var(--text-main); padding: 18px; border-radius: 12px; margin-bottom: 20px;
+            font-family: inherit; transition: 0.3s;
+        }
+        form input:focus, form textarea:focus { outline: none; border-color: var(--primary); background: rgba(139, 92, 246, 0.05); }
+
+        /* ================= FOOTER ================= */
+        footer {
+            text-align: center; padding: 50px 0; margin-top: 80px; border-top: var(--border);
+            color: var(--text-muted);
+        }
+        .social-icons a {
+            display: inline-flex; width: 45px; height: 45px; border-radius: 50%;
+            background: rgba(255,255,255,0.05); align-items: center; justify-content: center;
+            color: var(--text-main); margin: 0 5px; transition: 0.3s; border: var(--border); text-decoration: none;
+        }
+        .social-icons a:hover { background: var(--gradient); color: white; transform: translateY(-5px); }
+
+        /* Animations */
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0); } }
+        @keyframes pulse { 0% { opacity: 0.2; transform: scale(0.9); } 50% { opacity: 0.4; transform: scale(1.05); } 100% { opacity: 0.2; transform: scale(0.9); } }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .hero { flex-direction: column-reverse; text-align: center; gap: 40px; padding-top: 30px;}
+            .hero h1 { font-size: 2.8rem; }
+            .hero-btns { justify-content: center; }
+            .contact-container { grid-template-columns: 1fr; padding: 30px; }
+            .nav-links {
+                position: fixed; top: 70px; left: -100%; width: 100%; height: 100vh;
+                background: var(--bg-color); flex-direction: column; padding: 50px;
+                transition: 0.4s;
+            }
+            .nav-links.active { left: 0; }
+            .menu-toggle { display: block; }
+            .hero-img { width: 300px; height: 300px; }
+            .hero-img img { width: 260px; height: 260px; }
+            .stats-container { margin-top: 30px; flex-direction: column; gap: 20px; }
+        }
+
+        /* RTL Adjustments */
+        [dir="rtl"] { font-family: var(--font-ar); }
+        [dir="rtl"] .hero-btns { flex-direction: row-reverse; }
+        [dir="rtl"] .contact-info-item { text-align: right; }
+        [dir="rtl"] .nav-links { left: auto; right: -100%; }
+        [dir="rtl"] .nav-links.active { right: 0; }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="container">
+        <!-- NAVBAR -->
+        <nav>
+            <div class="logo">M.<span>Ramadan</span></div>
+            <div class="nav-links" id="navLinks">
+                <a href="#hero" id="nav_home">Home</a>
+                <a href="#about" id="nav_about">About</a>
+                <a href="#skills" id="nav_skills">Skills</a>
+                <a href="#projects" id="nav_projects">Projects</a>
+                <a href="#contact" id="nav_contact">Contact</a>
+                <button class="btn-lang" onclick="toggleLang()">AR/EN</button>
+                <button class="btn-theme" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+            </div>
+            <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        </nav>
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <span class="hero-subtitle" id="hero_welcome">WEB DEVELOPER</span>
+                <h1 id="hero_name">Mohamed Ramadan</h1>
+                <div class="typing-text" id="typing_text"></div>
+                <p style="color: var(--text-muted); margin-bottom: 30px; line-height: 1.8; font-size: 1.1rem; max-width: 550px;" id="hero_desc">
+                     Front-End Developer based in Ajman, UAE. Specialized in building exceptional, responsive, and pixel-perfect digital experiences using React & Modern Web Technologies.
+                </p>
+                <div class="hero-btns">
+                    <a href="#projects" class="btn btn-primary" id="btn_projects">View Work <i class="fas fa-arrow-right"></i></a>
+                    <a href="Resume Mohamed Ramadan Mahmoud.pdf" target="_blank" class="btn btn-outline" id="btn_cv">Download CV <i class="fas fa-download"></i></a>
+                </div>
+            </div>
+            <div class="hero-img">
+                <!-- IMPORTANT: Put your photo here -->
+                <img src="imeg.JPG.jpg" alt="Mohamed Ramadan">
+            </div>
+        </section>
+
+        <!-- STATS BAR -->
+        <div class="stats-container" id="about">
+            <div class="stat-item">
+                <h2>1+</h2>
+                <p id="stat_exp">Years Experience</p>
+            </div>
+            <div class="stat-item">
+                <h2>10+</h2>
+                <p id="stat_proj">Completed Projects</p>
+            </div>
+            <div class="stat-item">
+                <h2>6</h2>
+                <p id="stat_cert">Months Bootcamp</p>
+            </div>
+            <div class="stat-item">
+                <h2>24/7</h2>
+                <p id="stat_supp">Online Support</p>
+            </div>
+        </div>
+
+        <!-- SKILLS SECTION -->
+        <section id="skills" style="padding: 100px 0;">
+            <h2 class="section-title" id="title_skills">My Tech Stack</h2>
+            <div class="skills-grid">
+                <div class="skill-card"><i class="fab fa-react"></i><h3>React.js</h3></div>
+                <div class="skill-card"><i class="fab fa-js"></i><h3>JavaScript</h3></div>
+                <div class="skill-card"><i class="fab fa-html5"></i><h3>HTML5</h3></div>
+                <div class="skill-card"><i class="fab fa-css3-alt"></i><h3>CSS3</h3></div>
+                <div class="skill-card"><i class="fab fa-git-alt"></i><h3>Git/GitHub</h3></div>
+                <div class="skill-card"><i class="fas fa-mobile-alt"></i><h3>Responsive</h3></div>
+                <div class="skill-card"><i class="fab fa-figma"></i><h3>Figma</h3></div>
+                <div class="skill-card"><i class="fas fa-terminal"></i><h3>VS Code</h3></div>
+            </div>
+        </section>
+
+        <!-- PROJECTS SECTION -->
+        <section id="projects" style="padding: 50px 0;">
+            <h2 class="section-title" id="title_projects">Featured Projects</h2>
+            <div class="projects-grid" id="projectsGrid">
+                <!-- Projects will be loaded via JS -->
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" style="padding: 100px 0;">
+            <h2 class="section-title" id="title_contact">Get In Touch</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <div class="contact-info-item">
+                        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <h4 style="margin-bottom: 5px; font-size: 1.1rem;">Email Me</h4>
+                            <p style="color: var(--text-muted);">m9866278@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                        <div>
+                            <h4 style="margin-bottom: 5px; font-size: 1.1rem;">Call Me</h4>
+                            <p style="color: var(--text-muted);">+20 109 431 9014</p>
+                        </div>
+                    </div>
+                    <div class="contact-info-item">
+                        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <h4 style="margin-bottom: 5px; font-size: 1.1rem;">Location</h4>
+                            <p style="color: var(--text-muted);">Ajman, United Arab Emirates</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <p style="color: var(--text-muted); margin-bottom: 15px;">Follow Me:</p>
+                        <div class="social-icons">
+                            <a href="https://github.com/TraderDev2025" target="_blank"><i class="fab fa-github"></i></a>
+                            <a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="https://wa.me/201094319014" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <form id="emailForm">
+                        <input type="text" name="name" id="f_name" placeholder="Your Name" required>
+                        <input type="email" name="email" id="f_email" placeholder="Your Email" required>
+                        <textarea name="message" id="f_msg" rows="5" placeholder="Your Message" required></textarea>
+                        <button type="submit" class="btn btn-primary" id="btn_send" style="width: 100%; justify-content: center;">Send Message <i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>Made with ❤️ by <strong>Mohamed Ramadan</strong> | © 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // ================= LANGUAGE DATA =================
+        const translations = {
+            en: {
+                nav_home: "Home", nav_about: "About", nav_skills: "Skills", nav_projects: "Projects", nav_contact: "Contact",
+                hero_welcome: "WEB DEVELOPER", hero_name: "Mohamed Ramadan",
+                hero_desc: "Junior Front-End Developer based in Ajman, UAE. Specialized in building exceptional, responsive, and pixel-perfect digital experiences using React & Modern Web Technologies.",
+                btn_projects: "View Work", btn_cv: "Download CV",
+                stat_exp: "Years Experience", stat_proj: "Completed Projects", stat_cert: "Months Bootcamp", stat_supp: "Online Support",
+                title_skills: "My Tech Stack", title_projects: "Featured Projects", title_contact: "Get In Touch",
+                f_name: "Your Name", f_email: "Your Email", f_msg: "Your Message", btn_send: "Send Message"
+            },
+            ar: {
+                nav_home: "الرئيسية", nav_about: "عني", nav_skills: "مهاراتي", nav_projects: "أعمالي", nav_contact: "تواصل",
+                hero_welcome: "مطور ويب", hero_name: "محمد رمضان",
+                hero_desc: "مطور واجهات أمامية مقيم في عجمان، الإمارات. متخصص في بناء تجارب رقمية استثنائية ومتجاوبة باستخدام React وتقنيات الويب الحديثة.",
+                btn_projects: "تصفح أعمالي", btn_cv: "تحميل السيرة الذاتية",
+                stat_exp: "سنة خبرة", stat_proj: "مشروع مكتمل", stat_cert: "أشهر تدريب مكثف", stat_supp: "دعم فني",
+                title_skills: "مهاراتي التقنية", title_projects: "أحدث المشاريع", title_contact: "تواصل معي",
+                f_name: "الاسم", f_email: "البريد الإلكتروني", f_msg: "الرسالة", btn_send: "إرسال الرسالة"
+            }
+        };
+// ================= PROJECT DATA =================
+      // ================= PROJECT DATA =================
+const projectsData = [
+    {
+        title: "OrangeStore | Ultra E-commerce",
+        img: "imges.png",  // ⚠️ تأكد أنك وضعت صورة للمشروع بهذا الاسم
+        tags: ["HTML5", "CSS3", "JavaScript", "Cart Logic"],
+        desc: { 
+            en: "A premium responsive e-commerce store featuring 3D tilt effects, functional cart/wishlist, and modern UI/UX design.", 
+            ar: "متجر إلكتروني احترافي بتصميم عصري، يحتوي على سلة مشتريات تعمل بالكامل، قائمة مفضلة، وتأثيرات بصرية متقدمة." 
+        },
+        link: "https://232-web.github.io/-Orange/", // ⚠️ ضع هنا الرابط الذي حصلت عليه من GitHub Pages
+        code: "https://github.com/TraderDev2025/-Orange-"   // ⚠️ ضع هنا رابط الـ Repository نفسه
+    },
+    {
+        title: "Nike Store eCommerce",
+        img: "shos.jpg", 
+        tags: ["HTML", "CSS", "JS", "Responsive"],
+        desc: { 
+            en: "A complete responsive shoe store with cart & wishlist functionality.", 
+            ar: "متجر أحذية متكامل متجاوب مع سلة مشتريات وقائمة مفضلة." 
+        },
+        link: "https://232-web.github.io/Shoes-NIKE-Collection1/", 
+        code: "https://github.com/TraderDev2025/Nike-Store"
+    },
+    {
+        title: "Transporter X-6",
+        img: "imeg.jpg", 
+        tags: ["HTML", "CSS", "Modern UI"],
+        desc: { 
+            en: "Modern landing page for transportation and logistics services.", 
+            ar: "صفحة هبوط عصرية لخدمات النقل والشحن اللوجستي." 
+        },
+        link: "https://traderdev2025.github.io/Transporter-X-6/",
+        code: "https://github.com/TraderDev2025/Transporter-X-6"
+    },
+   
+];
+        let currentLang = 'en';
+
+        // ================= FUNCTIONS =================
+
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            grid.innerHTML = projectsData.map(p => `
+                <div class="project-card">
+                    <div class="project-img">
+                        <img src="${p.img}" alt="${p.title}">
+                        <div class="project-overlay">
+                            <a href="${p.link}" target="_blank" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.9rem;"><i class="fas fa-eye"></i> Demo</a>
+                            <a href="${p.code}" target="_blank" class="btn btn-outline" style="padding: 10px 20px; font-size: 0.9rem;"><i class="fab fa-github"></i> Code</a>
+                        </div>
+                    </div>
+                    <div class="project-info">
+                        <h3 style="margin-bottom: 10px; color: var(--text-main);">${p.title}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; min-height: 40px;">${p.desc[currentLang]}</p>
+                        <div class="project-tech">
+                            ${p.tags.map(t => `<span class="tech-tag">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const roles = ["Front-End Developer", "React.js Specialist", "UI/UX Designer"];
+        let roleIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        
+        function typeEffect() {
+            const currentRole = roles[roleIndex];
+            const typingElement = document.getElementById('typing_text');
+            
+            if (isDeleting) {
+                typingElement.innerText = currentRole.substring(0, charIndex--);
+            } else {
+                typingElement.innerText = currentRole.substring(0, charIndex++);
+            }
+
+            let speed = isDeleting ? 50 : 100;
+
+            if (!isDeleting && charIndex === currentRole.length) {
+                speed = 2000; 
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+            }
+
+            setTimeout(typeEffect, speed);
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            for (const [key, value] of Object.entries(translations[currentLang])) {
+                const el = document.getElementById(key);
+                if (el) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = value;
+                    } else {
+                        el.innerText = value;
+                    }
+                }
+            }
+            renderProjects();
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-sun';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-moon';
+            }
+        }
+
+       // ... (باقي الدوال اللي فوق زي ما هي)
+
+        function toggleMenu() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        }
+
+        // ================= بداية التعديل والحل =================
+        window.onload = function() {
+            typeEffect();
+            renderProjects();
+
+            // حل مشكلة اغلاق القائمة عند الضغط
+            const menuLinks = document.querySelectorAll('.nav-links a');
+            const navLinksContainer = document.getElementById('navLinks');
+
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    // لو الشاشة صغيرة (موبايل) والقائمة مفتوحة، اقفلها
+                    if (window.innerWidth <= 768) {
+                        navLinksContainer.classList.remove('active');
+                    }
+                });
+            });
+        };
+        // ================= نهاية التعديل =================
+        (function() {
+            emailjs.init("VaaCL54ePQHBOkODr"); 
+        })();
+
+        document.getElementById('emailForm').onsubmit = function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn_send');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "<i class='fas fa-spinner fa-spin'></i> Sending...";
+
+            emailjs.sendForm('service_wh6genn', 'template_yhf0vco', this)
+                .then(() => {
+                    alert('Message Sent Successfully! ✅');
+                    btn.innerHTML = originalText;
+                    this.reset();
+                }, (error) => {
+                    alert('Failed to send. Please try again.');
+                    btn.innerHTML = originalText;
+                });
+        };
+
+        window.onload = function() {
+            typeEffect();
+            renderProjects();
+        };
+
+    </script>
+</body>
+</html>
